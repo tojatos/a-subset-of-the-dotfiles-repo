@@ -1,0 +1,20 @@
+# The collapsed prompt a finished command keeps: user@host:dir $ - drawn by transient-prompt.zsh
+add_newline = false
+format = "$username$hostname$directory \\$ "
+
+[username]
+show_always = true
+style_user = "245"
+style_root = "bold 196"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "245"
+format = "[@](240)[$hostname]($style)"
+
+[directory]
+truncation_length = 0
+truncate_to_repo = false
+style = "39"
+format = "[:](240)[$path]($style)"

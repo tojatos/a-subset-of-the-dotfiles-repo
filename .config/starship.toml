@@ -23,6 +23,7 @@ $hostname\
 $os\
 [](fg:234)\
 $line_break\
+$shell\
 $character """
 
 [directory]
@@ -87,9 +88,16 @@ detect_env_vars = ["!LAB_CONTAINER", "!TMUX"]
 style = "bold fg:215 bg:234"
 format = "[@](fg:242 bg:234)[$hostname ]($style)"
 
+[shell]
+disabled = false
+bash_indicator = "bash"
+powershell_indicator = "pwsh"
+style = "fg:245"
+format = "[$indicator]($style) "
+
 [character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
+success_symbol = "[\\$](bold green)"
+error_symbol = "[\\$](bold red)"
 vicmd_symbol = "[❮](bold blue)"
 
 [conda]

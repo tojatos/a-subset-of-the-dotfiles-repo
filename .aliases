@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# eza
+if command -v eza &>/dev/null; then
+  alias ls='eza --icons --group-directories-first --color=auto'
+  alias ll='eza --icons --group-directories-first --color=auto -al'
+else
+  alias ls='ls --color=auto'
+  alias ll='ls -Atghl --color=auto'
+fi
+
+# bat as cat: highlighted on a terminal, byte-for-byte cat into a pipe or a file
+command -v bat &>/dev/null && alias cat='bat -pp'
+
+# vim to nvim
+command -v nvim &>/dev/null && alias vim="nvim"
+
+# vim
+alias v="vim -p"
+
+# ps
+alias pss="ps aux | grep -i "
+
+# youtube-dl
+alias ytmp3="youtube-dl --extract-audio --audio-format mp3 --no-playlist"
+
+# tree
+alias treec="tree -C | less -R"
+
+# python venv
+alias a="source .venv/bin/activate"
+
+# git
+alias glsi="git ls-files -i -c --exclude-from=.gitignore"
+alias g="git status"
+alias ga="git add"
+alias gs="git show"
+alias gd="git diff"
+alias gdc="git diff --cached"
+alias gss="git status -s"
+alias gaa="git add -A"
+alias gcm="git commit -m "
+alias gp="git log --pretty --oneline --all --graph"
+alias gl="git log --graph --pretty=format:'%C(magenta)%h%Creset -%C(red)%d%Creset %s %C(dim green)(%cr) %C(cyan)<%an>%Creset' --abbrev-commit"
+alias amen="git commit --amend"
+alias ameno="git commit --amend --no-edit"
+alias ssync="git submodule sync --recursive && git submodule update --init --recursive"
+alias dsync="git submodule deinit --all -f"
+alias dtags='git log --tags --simplify-by-decoration --pretty="format:%ai %d"'
+alias gdm='git diff main@{1} main'
+
+take() {
+  mkdir -p "$@" && cd "${@:$#}" || return
+}
+
+swap() {
+  [[ ! -n $1 ]] || [[ ! -n $2 ]] && echo "Not enough arguments!" && return 1
+  local TMPFILE=tmp.$$
+  mv "$1" ${TMPFILE} && mv "$2" "$1" && mv ${TMPFILE} "$2"
+}
+
+work() {
+  local dir="${WORKDIR_PATH:-$HOME/Scripts}"
+  if [[ -d "$dir" ]]; then cd "$dir" || return
+  else echo "Directory not found: $dir (set WORKDIR_PATH to override)"; fi
+}
+
+# oo to open
+if [[ "$(uname)" == "Darwin" ]]; then
+  alias oo='open'
+  ii() { for x in "$@"; do open "$x" & disown; done; }
+elif [[ -n "$WSL_DISTRO_NAME" ]]; then
+  _wsl_open() {
+    if [[ "$1" =~ ^https?:// ]]; then
+      /mnt/c/Windows/explorer.exe "$1"
+    else
+      /mnt/c/Windows/explorer.exe "$(wslpath -w "$1")"
+    fi
+  }
+  alias oo='_wsl_open'
+  ii() { for x in "$@"; do _wsl_open "$x" & disown; done; }
+else
+  alias oo='xdg-open'
+  ii() { for x in "$@"; do xdg-open "$x" & disown; done; }
+fi
+
+# Windows tools as functions: wsl/wsl.conf keeps the Windows PATH out (docs/wsl-setup.md)
+if [[ -n "$WSL_DISTRO_NAME" ]]; then
+  _win_home() {
+    [[ -n "$_WIN_HOME" ]] || _WIN_HOME=$(wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r\n')")
+  }
+  pwsh() { "/mnt/c/Program Files/PowerShell/7/pwsh.exe" "$@"; }
+  scoop() { _win_home && pwsh -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$_WIN_HOME/scoop/apps/scoop/current/bin/scoop.ps1")" "$@"; }
+  winget() { _win_home && "$_WIN_HOME/AppData/Local/Microsoft/WindowsApps/winget.exe" "$@"; }
+  choco() { /mnt/c/ProgramData/chocolatey/bin/choco.exe "$@"; }
+fi
