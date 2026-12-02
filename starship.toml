@@ -1,0 +1,187 @@
+add_newline = false
+
+format = """
+${env_var.LAB_CONTAINER}\
+[](fg:234)\
+$directory\
+$git_branch\
+$git_status\
+$env_var\
+$conda\
+$python\
+$nodejs\
+$rust\
+$golang\
+[](fg:234)\
+$fill\
+[](fg:234)\
+$status\
+$cmd_duration\
+$jobs\
+$username\
+$hostname\
+$os\
+[](fg:234)\
+$line_break\
+$character """
+
+[directory]
+truncation_length = 4
+truncation_symbol = "…/"
+truncate_to_repo = false
+style = "bold fg:39 bg:234"
+repo_root_style = "bold fg:76 bg:234"
+format = "[ $path ]($style)"
+repo_root_format = "[ $before_root_path]($style)[$repo_root]($repo_root_style)[$path ]($style)"
+
+[git_branch]
+symbol = ""
+style = "fg:76 bg:234"
+format = "[](fg:242 bg:234)[  $branch ]($style)"
+
+[git_status]
+conflicted = "[~${count} ](fg:196 bg:234)"
+ahead = "[⇡${count} ](fg:178 bg:234)"
+behind = "[⇣${count} ](fg:76 bg:234)"
+diverged = "[⇕${ahead_count}/${behind_count} ](fg:178 bg:234)"
+untracked = "[?${count} ](fg:39 bg:234)"
+stashed = "[*${count} ](fg:255 bg:234)"
+modified = "[!${count} ](fg:196 bg:234)"
+staged = "[+${count} ](fg:76 bg:234)"
+renamed = "[»${count} ](fg:39 bg:234)"
+deleted = "[✘${count} ](fg:196 bg:234)"
+style = "bg:234"
+format = "$all_status$ahead_behind"
+
+# TODO: on WSL->NTFS, a [custom] module serving lib/starship-git-status.sh's cache for $git_status
+
+[fill]
+symbol = "·"
+style = "fg:238"
+
+[status]
+format = "[ ↵$status ](fg:160 bg:234)[](fg:242 bg:234)"
+disabled = false
+
+[cmd_duration]
+min_time = 500
+show_milliseconds = false
+format = "[ $duration ](fg:248 bg:234)[](fg:242 bg:234)"
+
+[jobs]
+number_threshold = 1
+format = "[ $number ](fg:37 bg:234)[](fg:242 bg:234)"
+
+# Under tmux the user and host move to the status line, drawn once instead of on every prompt row.
+[username]
+style_user = "fg:180 bg:234"
+style_root = "fg:178 bg:234"
+format = "[ $user]($style)"
+show_always = true
+detect_env_vars = ["!TMUX"]
+
+# Hidden in the agentlab container, whose throwaway hex hostname the LAB badge already covers.
+[hostname]
+ssh_only = false
+detect_env_vars = ["!LAB_CONTAINER", "!TMUX"]
+style = "bold fg:215 bg:234"
+format = "[@](fg:242 bg:234)[$hostname ]($style)"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vicmd_symbol = "[❮](bold blue)"
+
+[conda]
+symbol = " "
+style = "bold fg:34 bg:234"
+format = "[](fg:242 bg:234)[ $symbol$environment ]($style)"
+ignore_base = true
+
+[python]
+symbol = " "
+style = "bold fg:178 bg:234"
+format = "[](fg:242 bg:234)[ $symbol$version ]($style)"
+python_binary = ["python3", "python"]
+
+[nodejs]
+symbol = " "
+style = "bold fg:76 bg:234"
+format = "[](fg:242 bg:234)[ $symbol$version ]($style)"
+
+[rust]
+symbol = "🦀 "
+style = "bold fg:196 bg:234"
+format = "[](fg:242 bg:234)[ $symbol$version ]($style)"
+
+[golang]
+symbol = " "
+style = "bold fg:39 bg:234"
+format = "[](fg:242 bg:234)[ $symbol$version ]($style)"
+
+[os]
+disabled = false
+style = "fg:75 bg:234"
+format = "[ $symbol ]($style)"
+
+# Only names Debian trixie's starship 1.22.1 knows - an unknown one drops the whole table.
+[os.symbols]
+AIX = " "
+AlmaLinux = " "
+Alpaquita = " "
+Alpine = " "
+Amazon = " "
+Android = " "
+Arch = " "
+Artix = " "
+CachyOS = " "
+CentOS = " "
+Debian = " "
+DragonFly = " "
+Emscripten = " "
+EndeavourOS = " "
+Fedora = " "
+FreeBSD = " "
+Garuda = " "
+Gentoo = " "
+HardenedBSD = "󰞌 "
+Illumos = " "
+Kali = " "
+Linux = " "
+Mabox = " "
+Macos = " "
+Manjaro = " "
+Mariner = " "
+MidnightBSD = " "
+Mint = " "
+NetBSD = " "
+NixOS = " "
+Nobara = " "
+OpenBSD = " "
+OpenCloudOS = " "
+openEuler = " "
+openSUSE = " "
+OracleLinux = "󰺡 "
+Pop = " "
+Raspbian = " "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Redox = "󰀘 "
+RockyLinux = " "
+Solus = " "
+SUSE = " "
+Ubuntu = " "
+Ultramarine = " "
+Unknown = " "
+Uos = " "
+Void = " "
+Windows = "󰍲 "
+
+[env_var]
+variable = "VIRTUAL_ENV"
+style = "bold fg:133 bg:234"
+format = "[](fg:242 bg:234)[ $env_value ]($style)"
+
+# Set by the agentlab container image; the segment is absent on every other machine.
+[env_var.LAB_CONTAINER]
+format = "[](fg:160)[  LAB ](bold fg:231 bg:160)[](fg:160) "
